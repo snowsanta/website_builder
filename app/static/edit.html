@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Layout Editor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --panel-bg: rgba(255, 255, 255, 0.04);
+      --panel-border: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-primary: #6366f1;
+      --accent-secondary: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .back-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent-primary);
+    }
+
+    .logo-area h1 {
+      font-size: 1.75rem;
+      background: linear-gradient(to right, #a5b4fc, #6366f1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 0.5rem;
+    }
+
+    .logo-area span {
+      font-family: monospace;
+      background: rgba(99, 102, 241, 0.08);
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      margin-left: 0.75rem;
+    }
+
+    /* Toolbar Buttons */
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .publish-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 0.375rem;
+      letter-spacing: 0.05em;
+    }
+
+    .publish-status.idle { display: none; }
+    .publish-status.queued { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .publish-status.processing { background: rgba(99, 102, 241, 0.15); color: var(--accent-primary); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .publish-status.published { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .publish-status.failed { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .btn-publish {
+      background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-publish:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-publish:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Main Editor Split */
+    .editor-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media(max-width: 900px) {
+      .editor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Panel Form */
+    .panel-form {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      backdrop-filter: blur(16px);
+    }
+
+    .panel-form h2 {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group select, .form-group input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--panel-border);
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-group select:focus, .form-group input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .dynamic-fields {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--panel-border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-insert {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+      border: none;
+      border-radius: 0.5rem;
+      padding: 0.85rem;
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-insert:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Right Panel Canvas Blocks */
+    .canvas-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-header h2 {
+      font-size: 1.4rem;
+    }
+
+    .canvas-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .block-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 1rem;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .block-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .block-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .block-type-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--accent-primary);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      display: inline-block;
+      align-self: flex-start;
+    }
+
+    .block-desc {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .block-properties {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-family: monospace;
+    }
+
+    .block-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--panel-border);
+      border-radius: 0.375rem;
+      padding: 0.5rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .control-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .control-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .control-btn.delete-block {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .control-btn.delete-block:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .empty-canvas {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: var(--panel-bg);
+      border: 1px dashed var(--panel-border);
+      border-radius: 1rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-canvas h4 {
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div>
+        <a href="/admin" class="back-link">← Dashboard</a>
+        <div class="logo-area">
+          <h1 id="site-title-header">Loading Editor... <span id="site-slug-span">/slug</span></h1>
+        </div>
+      </div>
+      <div class="toolbar-actions">
+        <span class="publish-status idle" id="publish-badge">Idle</span>
+        <button class="btn-publish" id="publish-btn" onclick="publishSite()">Publish Portfolio Site</button>
+      </div>
+    </header>
+
+    <!-- Split Screen Layout -->
+    <div class="editor-grid">
+      
+      <!-- Left Input Panel Column -->
+      <aside class="panel-form">
+        <h2>Add Block</h2>
+        
+        <div class="form-group">
+          <label for="block-type-select">Block Component Type</label>
+          <select id="block-type-select" onchange="renderFormFields()">
+            <option value="HEADING">Heading Block</option>
+            <option value="TEXT">Text Paragraph Block</option>
+            <option value="IMAGE">Image Figure Block</option>
+            <option value="DIVIDER">Divider Line Block</option>
+            <option value="BUTTON">Internal Button Block</option>
+          </select>
+        </div>
+
+        <!-- Dynamic properties field area -->
+        <div class="dynamic-fields" id="fields-container">
+          <!-- Field inputs generated dynamically -->
+        </div>
+
+        <button class="btn-insert" onclick="insertBlock()">Insert Content Block</button>
+      </aside>
+
+      <!-- Right Active Block Canvas Column -->
+      <main class="canvas-panel">
+        <div class="canvas-header">
+          <h2>Workspace Canvas Layout</h2>
+          <div style="font-size: 0.85rem; color: var(--text-secondary);">
+            Active Page: <select id="canvas-page-select" onchange="changeActivePage()" style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--panel-border); border-radius: 0.375rem; padding: 0.3rem 0.75rem; color: var(--accent-primary); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.85rem; cursor: pointer; outline: none;"></select>
+          </div>
+        </div>
+
+        <div class="canvas-blocks" id="canvas-container">
+          <!-- Rendered list of block elements -->
+          <div class="empty-canvas">
+            <p>Fetching blocks list...</p>
+          </div>
+        </div>
+      </main>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Parse site_id from query parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const siteId = urlParams.get("site_id");
+
+    if (!siteId) {
+      alert("Missing site ID parameter!");
+      window.location.href = "/admin";
+    }
+
+    // Variables
+    let activePageId = "";
+    let siteSlug = "";
+    let allBlocks = [];
+    let cachedPages = [];
+
+    // REST Endpoints
+    const SITES_API = `/api/sites/get/${siteId}`;
+    const BLOCKS_API = "/api/blocks";
+    const PUBLISH_API = `/api/publish/${siteId}`;
+
+    // DOM Elements
+    const headerTitle = document.getElementById("site-title-header");
+    const slugSpan = document.getElementById("site-slug-span");
+    const fieldsContainer = document.getElementById("fields-container");
+    const canvasContainer = document.getElementById("canvas-container");
+    const publishBtn = document.getElementById("publish-btn");
+    const publishBadge = document.getElementById("publish-badge");
+    const pageSelect = document.getElementById("canvas-page-select");
+
+    // Initial load logic
+    async function loadEditorData() {
+      try {
+        // Fetch site structure to retrieve page mappings
+        const res = await fetch(SITES_API);
+        if (!res.ok) throw new Error("Could not fetch site data");
+        const data = await res.json();
+
+        // Set headers
+        headerTitle.textContent = data.site.title;
+        siteSlug = data.site.slug;
+        
+        const slugSpan = document.createElement("span");
+        slugSpan.textContent = `/${siteSlug}`;
+        headerTitle.appendChild(slugSpan);
+
+        // Store cached pages
+        cachedPages = data.pages;
+        
+        // Dynamically populate page dropdown selector options
+        pageSelect.innerHTML = cachedPages.map(p => `
+          <option value="${p.id}" ${p.slug === "index" ? "selected" : ""}>${p.title} (${p.slug})</option>
+        `).join("");
+
+        // Select default Homepage (index slug)
+        const homePage = cachedPages.find(p => p.slug === "index");
+        if (homePage) {
+          activePageId = homePage.id;
+          await loadPageBlocks(homePage.id);
+        } else {
+          canvasContainer.innerHTML = `
+            <div class="empty-canvas">
+              <h4>Default Page Missing</h4>
+              <p>Home (index) page structure was not seeded correctly for this site.</p>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error(error);
+        alert("Error loading editor workspace configurations.");
+      }
+    }
+
+    // Handle active page transitions
+    async function changeActivePage() {
+      activePageId = pageSelect.value;
+      await loadPageBlocks(activePageId);
+    }
+
+    // Fetch blocks for selected page
+    async function loadPageBlocks(pageId) {
+      try {
+        const res = await fetch(`${BLOCKS_API}/page/${pageId}`);
+        if (!res.ok) throw new Error("Failed to load blocks");
+        allBlocks = await res.json();
+        
+        // Sort blocks strictly by order (0-indexed)
+        allBlocks.sort((a, b) => a.order - b.order);
+        renderCanvasBlocks(allBlocks);
+      } catch (error) {
+        console.error(error);
+        canvasContainer.innerHTML = `
+          <div class="empty-canvas">
+            <h4>Canvas Fetch Error</h4>
+            <p>Could not retrieve canvas layout elements from the backend.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Render blocks as draggable-style cards
+    function renderCanvasBlocks(blocks) {
+      if (blocks.length === 0) {
+        canvasContainer.innerHTML = `
+          <div class="empty-canvas">
+            <h4>Your Canvas is Empty</h4>
+            <p>Select a block element type on the left and insert content blocks to build your page!</p>
+          </div>
+        `;
+        return;
+      }
+
+      canvasContainer.innerHTML = blocks.map((block, index) => {
+        let descText = "";
+        let propsJson = JSON.stringify(block.properties);
+
+        // Map card summaries depending on widget type
+        if (block.type === "HEADING") {
+          descText = `"${block.properties.text}" (H${block.properties.level}, ${block.properties.alignment})`;
+        } else if (block.type === "TEXT") {
+          descText = `"${block.properties.content.substring(0, 40)}..."`;
+        } else if (block.type === "IMAGE") {
+          descText = `Image: ${block.properties.alt}`;
+        } else if (block.type === "DIVIDER") {
+          descText = `Divider Line (${block.properties.thickness}, ${block.properties.style})`;
+        } else if (block.type === "BUTTON") {
+          descText = `Button: "${block.properties.label}" ➔ /${block.properties.target_page_slug}`;
+        }
+
+        const isFirst = index === 0;
+        const isLast = index === blocks.length - 1;
+
+        return `
+          <div class="block-card">
+            <div class="block-info">
+              <div><span class="block-type-badge">${block.type}</span></div>
+              <div class="block-desc">${escapeHtml(descText)}</div>
+              <div class="block-properties">${escapeHtml(propsJson)}</div>
+            </div>
+            <div class="block-controls">
+              <button class="control-btn" onclick="reorderBlock('${block.id}', 'UP')" ${isFirst ? "disabled" : ""}>▲ Up</button>
+              <button class="control-btn" onclick="reorderBlock('${block.id}', 'DOWN')" ${isLast ? "disabled" : ""}>▼ Down</button>
+              <button class="control-btn delete-block" onclick="deleteBlock('${block.id}')">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render dynamic properties fields inside side form panel
+    function renderFormFields() {
+      const type = document.getElementById("block-type-select").value;
+      let fieldsHtml = "";
+
+      if (type === "HEADING") {
+        fieldsHtml = `
+          <div class="form-group">
+            <label for="field-text">Heading Text</label>
+            <input type="text" id="field-text" placeholder="e.g. Welcome to harsh01 portfolio" required>
+          </div>
+          <div class="form-group">
+            <label for="field-level">Header Level</label>
+            <select id="field-level">
+              <option value="1">Level 1 (H1)</option>
+              <option value="2" selected>Level 2 (H2)</option>
+              <option value="3">Level 3 (H3)</option>
+              <option value="4">Level 4 (H4)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-alignment">Text Alignment</label>
+            <select id="field-alignment">
+              <option value="left">Left</option>
+              <option value="center" selected>Center</option>
+              <option value="right">Right</option>
+            </select>
+          </div>
+        `;
+      } else if (type === "TEXT") {
+        fieldsHtml = `
+          <div class="form-group">
+            <label for="field-content">Paragraph Content</label>
+            <input type="text" id="field-content" placeholder="Type your text block contents here..." required>
+          </div>
+          <div class="form-group">
+            <label for="field-color">Text Color (Hex/HTML)</label>
+            <input type="text" id="field-color" placeholder="e.g. #475569" value="#475569">
+          </div>
+        `;
+      } else if (type === "IMAGE") {
+        fieldsHtml = `
+          <div class="form-group">
+            <label for="field-src">Image Source URL</label>
+            <input type="text" id="field-src" placeholder="https://images.unsplash.com/..." required>
+          </div>
+          <div class="form-group">
+            <label for="field-alt">Image Alt Text (SEO)</label>
+            <input type="text" id="field-alt" placeholder="e.g. Workstation layout desk" required>
+          </div>
+          <div class="form-group">
+            <label for="field-caption">Caption Title (Italicized)</label>
+            <input type="text" id="field-caption" placeholder="e.g. Work space mockups">
+          </div>
+        `;
+      } else if (type === "DIVIDER") {
+        fieldsHtml = `
+          <div class="form-group">
+            <label for="field-thickness">Line Thickness</label>
+            <select id="field-thickness">
+              <option value="thin" selected>Thin</option>
+              <option value="medium">Medium</option>
+              <option value="thick">Thick</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-style">Divider Line Style</label>
+            <select id="field-style">
+              <option value="solid" selected>Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+            </select>
+          </div>
+        `;
+      } else if (type === "BUTTON") {
+        const targetOptions = cachedPages.map(p => `
+          <option value="${p.slug}">${p.title} (${p.slug}.html)</option>
+        `).join("");
+
+        fieldsHtml = `
+          <div class="form-group">
+            <label for="field-label">Button Label</label>
+            <input type="text" id="field-label" placeholder="e.g. Contact Me" required>
+          </div>
+          <div class="form-group">
+            <label for="field-target">Internal Target Page</label>
+            <select id="field-target">
+              ${targetOptions}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="field-style">Button Border Style</label>
+            <select id="field-style">
+              <option value="primary" selected>Primary (Solid Blue)</option>
+              <option value="secondary">Secondary (Dark Gray)</option>
+              <option value="outline">Outline Outline</option>
+            </select>
+          </div>
+        `;
+      }
+
+      fieldsContainer.innerHTML = fieldsHtml;
+    }
+
+    // Insert content block to canvas
+    async function insertBlock() {
+      const type = document.getElementById("block-type-select").value;
+      let properties = {};
+
+      // Gather inputs matching type
+      if (type === "HEADING") {
+        const textVal = document.getElementById("field-text").value;
+        if (!textVal) return alert("Please enter heading text.");
+        properties = {
+          text: textVal,
+          level: parseInt(document.getElementById("field-level").value),
+          alignment: document.getElementById("field-alignment").value
+        };
+      } else if (type === "TEXT") {
+        const contentVal = document.getElementById("field-content").value;
+        if (!contentVal) return alert("Please enter paragraph text.");
+        properties = {
+          content: contentVal,
+          color: document.getElementById("field-color").value
+        };
+      } else if (type === "IMAGE") {
+        const srcVal = document.getElementById("field-src").value;
+        const altVal = document.getElementById("field-alt").value;
+        if (!srcVal || !altVal) return alert("Source and Alt parameters are required.");
+        properties = {
+          src: srcVal,
+          alt: altVal,
+          caption: document.getElementById("field-caption").value
+        };
+      } else if (type === "DIVIDER") {
+        properties = {
+          thickness: document.getElementById("field-thickness").value,
+          style: document.getElementById("field-style").value
+        };
+      } else if (type === "BUTTON") {
+        const labelVal = document.getElementById("field-label").value;
+        if (!labelVal) return alert("Please specify button label.");
+        properties = {
+          label: labelVal,
+          target_page_slug: document.getElementById("field-target").value,
+          style: document.getElementById("field-style").value
+        };
+      }
+
+      const payload = {
+        page_id: activePageId,
+        type: type,
+        properties: properties
+      };
+
+      try {
+        const res = await fetch(`${BLOCKS_API}/add`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("Failed to add block.");
+        
+        // Clear fields & reload blocks
+        renderFormFields();
+        await loadPageBlocks(activePageId);
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    // Swap block order UP or DOWN (0-indexed adjustments)
+    async function reorderBlock(blockId, direction) {
+      try {
+        const res = await fetch(`${BLOCKS_API}/${blockId}/reorder`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ direction: direction })
+        });
+
+        if (!res.ok) throw new Error("Failed to reorder blocks");
+        
+        // Reload and re-render layout sequence
+        await loadPageBlocks(activePageId);
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    // Cascade delete specific block
+    async function deleteBlock(blockId) {
+      if (!confirm("Remove this block component from the page canvas?")) return;
+
+      try {
+        const res = await fetch(`${BLOCKS_API}/delete/${blockId}`, {
+          method: "DELETE"
+        });
+
+        if (!res.ok) throw new Error("Failed to delete block");
+        
+        await loadPageBlocks(activePageId);
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    // Publish flow integration (Async poller badge triggers)
+    async function publishSite() {
+      publishBtn.disabled = true;
+      setPublishBadge("queued");
+
+      try {
+        const res = await fetch(PUBLISH_API, { method: "POST" });
+        if (!res.ok) throw new Error("Publish enqueue request failed");
+        const data = await res.json();
+
+        const jobId = data.jobId;
+        // Start active polling loop
+        pollPublishJob(jobId);
+      } catch (error) {
+        alert(error.message);
+        setPublishBadge("failed");
+        publishBtn.disabled = false;
+      }
+    }
+
+    // Poll job status endpoint until completed/failed
+    async function pollPublishJob(jobId) {
+      const POLL_INTERVAL = 1500;
+
+      const timer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/publish/jobs/${jobId}`);
+          if (!res.ok) throw new Error("Failed to query job status");
+          const job = await res.json();
+
+          setPublishBadge(job.status);
+
+          if (job.status === "completed" || job.status === "published") {
+            clearInterval(timer);
+            alert(`Successfully Published!\nWebsite is live at: http://127.0.0.1:8000/sites/${siteSlug}/`);
+            publishBtn.disabled = false;
+          } else if (job.status === "failed") {
+            clearInterval(timer);
+            alert(`Publish Failure: ${job.error_message}`);
+            publishBtn.disabled = false;
+          }
+        } catch (error) {
+          clearInterval(timer);
+          alert("Connection error while querying publish progress.");
+          setPublishBadge("failed");
+          publishBtn.disabled = false;
+        }
+      }, POLL_INTERVAL);
+    }
+
+    // Help set the status badges in UI
+    function setPublishBadge(status) {
+      publishBadge.className = `publish-status ${status}`;
+      publishBadge.textContent = status;
+      if (status === "queued" || status === "processing") {
+        publishBadge.style.display = "inline-block";
+      } else if (status === "completed" || status === "published") {
+        publishBadge.textContent = "Published ✓";
+        publishBadge.style.display = "inline-block";
+      } else if (status === "failed") {
+        publishBadge.textContent = "Failed ✗";
+        publishBadge.style.display = "inline-block";
+      }
+    }
+
+    // Safe HTML escaping
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Bootstrap
+    window.addEventListener("DOMContentLoaded", () => {
+      loadEditorData();
+      renderFormFields();
+    });
+  </script>
+</body>
+</html>

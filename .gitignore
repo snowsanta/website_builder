@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# Pytest / coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local persistence / static outputs
+db.json
+db.json.tmp
+db.json.backup
+published-sites/
+
+# OS / IDE metadata
+.DS_Store
+.vscode/
+.idea/

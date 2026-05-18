@@ -1,0 +1,129 @@
+{
+  "sites": [
+    {
+      "id": "site_harsh01",
+      "title": "harsh01's Website Workspace",
+      "slug": "harsh01-portfolio",
+      "is_published": true,
+      "created_at": "2026-05-18T12:00:00",
+      "updated_at": "2026-05-18T12:00:00"
+    }
+  ],
+  "pages": [
+    {
+      "id": "page_home",
+      "site_id": "site_harsh01",
+      "title": "Welcome Home",
+      "slug": "index",
+      "created_at": "2026-05-18T12:00:00",
+      "updated_at": "2026-05-18T12:00:00"
+    },
+    {
+      "id": "page_contact",
+      "site_id": "site_harsh01",
+      "title": "Contact Me",
+      "slug": "contact",
+      "created_at": "2026-05-18T12:00:00",
+      "updated_at": "2026-05-18T12:00:00"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "block_h1",
+      "page_id": "page_home",
+      "type": "HEADING",
+      "order": 0,
+      "properties": {
+        "text": "Welcome to harsh01's Professional Space",
+        "level": 1,
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "block_t1",
+      "page_id": "page_home",
+      "type": "TEXT",
+      "order": 1,
+      "properties": {
+        "content": "This website showcases dynamic block components compiled cleanly from custom JSON databases using robust SOLID abstractions.",
+        "color": "#475569"
+      }
+    },
+    {
+      "id": "block_img1",
+      "page_id": "page_home",
+      "type": "IMAGE",
+      "order": 4,
+      "properties": {
+        "src": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800",
+        "alt": "Coding Workstation Mockup",
+        "caption": "Our local static compilation layout environment"
+      }
+    },
+    {
+      "id": "block_btn1",
+      "page_id": "page_home",
+      "type": "BUTTON",
+      "order": 5,
+      "properties": {
+        "label": "Get in Touch With Me",
+        "target_page_slug": "contact",
+        "style": "primary"
+      }
+    },
+    {
+      "id": "block_h2",
+      "page_id": "page_contact",
+      "type": "HEADING",
+      "order": 0,
+      "properties": {
+        "text": "Drop Me a Message",
+        "level": 2,
+        "alignment": "left"
+      }
+    },
+    {
+      "id": "block_t2",
+      "page_id": "page_contact",
+      "type": "TEXT",
+      "order": 1,
+      "properties": {
+        "content": "Feel free to reach out to harsh01 at any time for pair programming, agentic systems collaborations, or technical LLD consulting.",
+        "color": "#334155"
+      }
+    },
+    {
+      "id": "block_btn2",
+      "page_id": "page_contact",
+      "type": "BUTTON",
+      "order": 2,
+      "properties": {
+        "label": "← Back to Home",
+        "target_page_slug": "index",
+        "style": "secondary"
+      }
+    },
+    {
+      "id": "block_41cb725c",
+      "page_id": "p1",
+      "type": "HEADING",
+      "order": 0,
+      "properties": {
+        "alignment": "left",
+        "level": 10,
+        "text": "Invalid level"
+      }
+    },
+    {
+      "id": "block_b64f41e7",
+      "page_id": "page_home",
+      "type": "DIVIDER",
+      "order": 2,
+      "properties": {
+        "thickness": "thick",
+        "style": "dashed"
+      }
+    }
+  ],
+  "publish_jobs": []
+}
